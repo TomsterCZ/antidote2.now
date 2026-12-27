@@ -89,6 +89,9 @@ footer p[tabindex] { cursor:default; outline:0; width:fit-content; margin:0 auto
 .like svg .line { stroke:currentColor; stroke-width:14; }
 .like[aria-pressed="true"] svg .glint, #heart[aria-pressed="true"] svg .glint { display:none; }
 #heart svg { width:19px; height:15px; }
+/* a long note wraps under the details without widening them */
+.caption { display:grid; grid-template-columns:auto auto; justify-content:space-between; row-gap:2px; }
+.note:not(:empty) { grid-column:1 / -1; width:0; min-width:100%; white-space:normal; text-align:right; }
 </style>
 </head>
 <body>
