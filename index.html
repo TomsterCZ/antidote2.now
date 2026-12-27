@@ -49,7 +49,7 @@ dt { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(-
 footer { position:fixed; left:0; right:0; bottom:0; padding:6px 8px 3px; text-align:center; background:#000; }
 footer p { font:clamp(9px,.72vw,13px)/1.8 -apple-system,"Helvetica Neue",sans-serif; letter-spacing:.07em; text-transform:uppercase; color:var(--dim); }
 footer span + span::before { content:""; display:inline-block; width:3px; height:3px; border-radius:50%; background:currentColor; margin:0 6px; vertical-align:.2em; }
-footer .last::before { content:""; display:inline-block; width:4px; height:4px; border-radius:50%; background:#c8281e; margin-right:7px; vertical-align:.2em; }
+footer .first::before { content:""; display:inline-block; width:4px; height:4px; border-radius:50%; background:#c8281e; margin-right:7px; vertical-align:.2em; }
 #insta { position:absolute; right:10px; bottom:3px; padding:4px; color:var(--dim); }
 #insta:hover { color:var(--ink); }
 #insta svg { display:block; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; }
@@ -104,7 +104,7 @@ main { padding-top:14px; }
 
 <main id="rolls"></main>
 <footer>
-  <p tabindex="0">An Antidote to Modernity</p>
+  <p class="first" tabindex="0">An Antidote to Modernity</p>
   <p class="middle">
     <span>In a world that remembers everything for us, I want to remember how.</span>
     <span>How light works.</span>
