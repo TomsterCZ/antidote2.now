@@ -81,14 +81,21 @@ footer .last::before { content:""; display:inline-block; width:4px; height:4px; 
 .info { flex-wrap:nowrap; white-space:nowrap; }
 .note:not(:empty) { width:auto; white-space:nowrap; padding-top:0; }
 @media (max-width:700px) { .caption { gap:12px; } .info { gap:10px; font-size:11px; } .info dt { font-size:8px; letter-spacing:.08em; } }
+/* the long middle line opens between the other two, pushing the title up */
+footer .middle { max-height:0; overflow:hidden; opacity:0; transition:max-height .45s ease, opacity .35s ease; }
+footer:has(p:hover) .middle, footer:has(p:focus) .middle { max-height:12em; opacity:1; }
+footer p[tabindex] { cursor:default; outline:0; width:fit-content; margin:0 auto; padding:0 16px; }
+.like svg .line, .like svg .glint, #heart svg .line, #heart svg .glint { fill:currentColor; stroke:none; }
+.like svg .line { stroke:currentColor; stroke-width:14; }
+.like[aria-pressed="true"] svg .glint, #heart[aria-pressed="true"] svg .glint { display:none; }
 </style>
 </head>
 <body>
 <header>antidote2.now</header>
 <main id="rolls"></main>
 <footer>
-  <p>An Antidote to Modernity</p>
-  <p>
+  <p tabindex="0">An Antidote to Modernity</p>
+  <p class="middle">
     <span>In a world that remembers everything for us, I want to remember how.</span>
     <span>How light works.</span>
     <span>How time passes.</span>
@@ -97,7 +104,7 @@ footer .last::before { content:""; display:inline-block; width:4px; height:4px; 
     <span>Eight frames per roll.</span>
     <span>No immediate reward.</span>
   </p>
-  <p class="last">A small act of resistance against the effortless.</p>
+  <p class="last" tabindex="0">A small act of resistance against the effortless.</p>
   <a id="insta" href="https://www.instagram.com/antidote2now/" target="_blank" rel="noopener" aria-label="Instagram">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.500"/><circle cx="12" cy="12" r="4.200"/><circle cx="17.300" cy="6.700" r="1.200" class="dot"/></svg>
   </a>
@@ -120,11 +127,12 @@ const liked = new Set(JSON.parse(localStorage.getItem("hearts") || "[]"));
 const day = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
 let roll, at;
 const SAMPLE = {};
-const HEART = '<svg viewBox="70 140 1090 975" aria-hidden="true">'
-  // the outline is the owner's own drawing; the solid shape follows its outer edge
-  + '<image class="line" href="heart.png" width="1254" height="1254"/>'
-  + '<g class="solid"><path d="M617 352C575 235 472 155 358 155C205 155 85 290 85 440C85 650 270 790 420 900C530 980 600 1030 655 1082Q682 1112 708 1082C750 970 850 905 950 820C1060 725 1146 625 1146 510C1146 360 1015 240 862 240C760 240 670 285 617 352Z"/>'
-  + '<path class="shine" d="M417 268C300 255 190 350 191 450L196 490C205 400 320 280 417 268Z"/><circle class="shine" cx="216" cy="524" r="22"/></g></svg>';
+const HEART = '<svg viewBox="70 40 660 525" aria-hidden="true">'
+  + '<path class="line" fill-rule="evenodd" d="M400 134C368 80 310 47 250 47C148 47 77 125 77 215C77 280 115 322 180 381C245 438 330 500 385 548Q402 564 419 548C474 500 556 438 621 381C686 322 722 280 722 215C722 125 650 47 550 47C490 47 432 80 400 134ZM400 165C380 118 325 68 252 68C165 68 97 135 97 215C97 272 130 312 192 368C258 426 340 488 394 540Q402 547 410 540C464 488 543 426 609 368C671 312 702 272 702 215C702 135 636 68 548 68C475 68 420 118 400 165Z"/>'
+  + '<path class="glint" d="M126 208C128 150 185 98 248 103C190 112 140 152 126 208Z"/><circle class="glint" cx="127" cy="222" r="6"/>'
+  // the shape shown once a picture is liked
+  + '<g class="solid"><path d="M400 134C368 80 310 47 250 47C148 47 77 125 77 215C77 280 115 322 180 381C245 438 330 500 385 548Q402 564 419 548C474 500 556 438 621 381C686 322 722 280 722 215C722 125 650 47 550 47C490 47 432 80 400 134Z"/>'
+  + '<path class="shine" d="M126 208C128 150 185 98 248 103C190 112 140 152 126 208Z"/><circle class="shine" cx="127" cy="222" r="9"/></g></svg>';
 
 for (const r of ROLLS) {
   const section = el("section"), strip = el("div", "", "strip"), film = el("div", "", "film");
