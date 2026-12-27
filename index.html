@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>antidote2.now</title>
+<style>
+:root { --ink:#e9e4da; --dim:#8a857c; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#000; color:var(--ink); font:15px/1.5 -apple-system,"Helvetica Neue",sans-serif; }
+header { padding:28px 32px; letter-spacing:.3em; text-transform:uppercase; font-size:13px; }
+section { padding:8px 0 18px; }
+h2 { padding:0 32px 2px; font-size:13px; font-weight:400; color:var(--dim); letter-spacing:.12em; text-transform:uppercase; }
+.strip { display:flex; overflow-x:auto; padding:0 32px 12px; scrollbar-color:#333 #000; }
+.film { display:flex; gap:3px; flex:none; width:100%; }
+.frame { position:relative; flex:0 0 calc((100% - 7 * 3px) / 8); }  /* 8 across */
+.open { display:block; width:100%; background:none; border:0; cursor:pointer; }
+.open img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; transition:filter .2s; }
+.open:hover img, .open:focus-visible img { filter:brightness(1.18); }
+.like, #heart { display:grid; place-items:center; width:44px; height:38px; background:none; border:0; cursor:pointer; color:#fff; }
+.like { position:absolute; right:0; bottom:0; width:30px; height:26px; }
+.like svg { width:13px !important; height:11px !important; }
+.like svg, #heart svg { width:28px; height:23px; overflow:visible; fill:transparent; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+  filter:drop-shadow(0 0 3px #000c); transition:transform .25s cubic-bezier(.3,2,.5,1), fill .2s; }
+.like:hover svg, #heart:hover svg { transform:scale(1.14); }
+.like[aria-pressed="true"], #heart[aria-pressed="true"] { color:#fff; }
+.like[aria-pressed="true"] svg, #heart[aria-pressed="true"] svg { fill:currentColor; }
+.like, #heart { display:flex; align-items:center; justify-content:flex-end; gap:4px; width:auto; min-width:30px; padding:0 6px; font:12px -apple-system,sans-serif; text-shadow:0 0 4px #000; }
+#heart { justify-content:flex-start; flex:none; gap:7px; min-width:0; height:auto; padding:0; font-size:13px; font-weight:600; }
+#heart span { order:1; }
+#heart { line-height:17px; margin-top:1px; }
+#heart svg { width:20px; height:17px; }
+.like { right:1px; bottom:1px; height:18px; min-width:21px; padding:0 4px; gap:3px; font-size:10px; border-radius:9px; background:#0007; font-weight:700; text-shadow:none; }
+.like svg { stroke-width:2.4; filter:none; }
+.like[aria-pressed="true"] { background:#fffd; color:#000; }
+dialog { outline:0; border:0; background:#000; color:var(--ink); width:100vw; height:100dvh; max-width:none; max-height:none; }
+dialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto auto; grid-template-columns:100%; overflow:hidden; }
+.stage { min-height:0; display:flex; align-items:center; justify-content:center; padding:20px 64px 0; }
+.stage img { max-width:100%; max-height:100%; object-fit:contain; }
+.caption { width:max(var(--photo, 600px), min(620px, 100vw - 32px)); max-width:100vw; margin:0 auto; padding:14px 0 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px 24px; }
+.info { display:flex; flex-wrap:wrap; gap:8px 26px; }
+dt { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+.note { width:100%; color:var(--dim); font-style:italic; }
+.note:empty { display:none; }
+.nav { position:fixed; background:none; border:0; color:var(--dim); font-size:34px; cursor:pointer; padding:14px; }
+.nav:hover { color:var(--ink); }
+#prev { left:6px; top:45%; } #next { right:6px; top:45%; } #close { right:12px; top:4px; }
+@media (max-width:700px) { .frame { flex-basis:40%; } h2, header { padding-left:16px; padding-right:16px; } .strip { padding-left:16px; padding-right:16px; } }
+footer { position:fixed; left:0; right:0; bottom:0; padding:6px 8px 3px; text-align:center; background:#000; }
+footer p { font:clamp(9px,.72vw,13px)/1.8 -apple-system,"Helvetica Neue",sans-serif; letter-spacing:.07em; text-transform:uppercase; color:var(--dim); }
+footer span + span::before { content:""; display:inline-block; width:3px; height:3px; border-radius:50%; background:currentColor; margin:0 6px; vertical-align:.2em; }
+footer .last::before { content:""; display:inline-block; width:4px; height:4px; border-radius:50%; background:#c8281e; margin-right:7px; vertical-align:.2em; }
+#insta { position:absolute; right:10px; bottom:3px; padding:4px; color:var(--dim); }
+#insta:hover { color:var(--ink); }
+#insta svg { display:block; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; }
+#insta .dot { fill:currentColor; stroke:none; }
+
+.like svg .glint, #heart svg .glint { fill:none; }
+.like[aria-pressed="true"] svg .glint { stroke:#fff; }
+#heart[aria-pressed="true"] svg .glint { stroke:#000; }
+.like svg { width:16px !important; height:14px !important; stroke-width:2.2; }
+#heart svg { width:24px; height:21px; }
+@media (max-width:700px) { footer { padding-right:36px; padding-left:36px; } }
+.like svg .solid, #heart svg .solid { display:none; fill:currentColor; stroke:none; }
+.like[aria-pressed="true"] svg .solid, #heart[aria-pressed="true"] svg .solid { display:inline; }
+.like[aria-pressed="true"] svg .line, #heart[aria-pressed="true"] svg .line { display:none; }
+.like svg .shine { fill:#fff; }
+#heart svg .shine { fill:#000; }
+.like svg { width:13px !important; height:12px !important; }
+.like { height:15px; min-width:18px; padding:0 3px; gap:2px; font-size:9px; border-radius:8px; }
+.reel { display:flex; gap:3px; overflow-x:auto; padding:0 32px 10px; scrollbar-width:none; }
+.reel button { flex:0 0 calc((100% - 7 * 3px) / 8); padding:0; border:0; background:none; cursor:pointer; opacity:.4; }
+.reel button:hover { opacity:.75; }
+.reel button[aria-current="true"] { opacity:1; }
+.reel img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
+.caption { padding:10px 0 12px; }
+#prev, #next { top:40%; }
+@media (max-width:700px) { .reel { padding-left:16px; padding-right:16px; } .reel button { flex-basis:22%; } }
+/* always one line: as wide as the photo, or wider by the same amount on both sides */
+.caption { width:max-content; min-width:var(--photo, 0px); max-width:100vw; justify-self:center; flex-wrap:nowrap; gap:40px; padding-left:0; padding-right:0; }
+.info { flex-wrap:nowrap; white-space:nowrap; }
+.note:not(:empty) { width:auto; white-space:nowrap; padding-top:0; }
+@media (max-width:700px) { .caption { gap:12px; } .info { gap:10px; font-size:11px; } .info dt { font-size:8px; letter-spacing:.08em; } }
+</style>
+</head>
+<body>
+<header>antidote2.now</header>
+<main id="rolls"></main>
+<footer>
+  <p>An Antidote to Modernity</p>
+  <p>
+    <span>In a world that remembers everything for us, I want to remember how.</span>
+    <span>How light works.</span>
+    <span>How time passes.</span>
+    <span>How distance matters.</span>
+    <span>How to wait.</span>
+    <span>Eight frames per roll.</span>
+    <span>No immediate reward.</span>
+  </p>
+  <p class="last">A small act of resistance against the effortless.</p>
+  <a id="insta" href="https://www.instagram.com/antidote2now/" target="_blank" rel="noopener" aria-label="Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.500"/><circle cx="12" cy="12" r="4.200"/><circle cx="17.300" cy="6.700" r="1.200" class="dot"/></svg>
+  </a>
+</footer>
+<script>new ResizeObserver(([e]) => document.body.style.paddingBottom = e.target.offsetHeight + "px").observe(document.querySelector("footer"));</script>
+<dialog id="view" tabindex="-1" autofocus>
+  <div class="stage"><img id="big" alt=""></div>
+  <div class="caption"><button id="heart" aria-label="Like"></button><dl class="info" id="specs"></dl><p class="note" id="note"></p></div>
+  <div class="reel" id="reel"></div>
+  <button class="nav" id="close" aria-label="Close">×</button>
+  <button class="nav" id="prev" aria-label="Previous">‹</button>
+  <button class="nav" id="next" aria-label="Next">›</button>
+</dialog>
+<script src="rolls.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+// Hearts are kept in this browser only until a shared counter is connected
+const liked = new Set(JSON.parse(localStorage.getItem("hearts") || "[]"));
+const day = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
+let roll, at;
+const SAMPLE = {};
+const HEART = '<svg viewBox="70 140 1090 975" aria-hidden="true">'
+  // the outline is the owner's own drawing; the solid shape follows its outer edge
+  + '<image class="line" href="heart.png" width="1254" height="1254"/>'
+  + '<g class="solid"><path d="M617 352C575 235 472 155 358 155C205 155 85 290 85 440C85 650 270 790 420 900C530 980 600 1030 655 1082Q682 1112 708 1082C750 970 850 905 950 820C1060 725 1146 625 1146 510C1146 360 1015 240 862 240C760 240 670 285 617 352Z"/>'
+  + '<path class="shine" d="M417 268C300 255 190 350 191 450L196 490C205 400 320 280 417 268Z"/><circle class="shine" cx="216" cy="524" r="22"/></g></svg>';
+
+for (const r of ROLLS) {
+  const section = el("section"), strip = el("div", "", "strip"), film = el("div", "", "film");
+  section.append(el("h2", [r.camera, r.film, day(r.date), ...new Set(r.frames.map(f => f.place).filter(Boolean))].join(" · ")), strip);
+  strip.append(film);
+  r.frames.forEach((f, i) => {
+    const frame = el("div", "", "frame"), open = el("button", "", "open"), img = el("img"), like = el("button", "", "like");
+    img.src = `photos/${r.slug}/thumb/${f.id.split("/")[1]}.jpg`; img.loading = "lazy"; img.alt = `${r.film}, ${day(r.date)}`;
+    open.append(img);
+    open.onclick = () => { roll = r; at = i; show(); $("view").showModal(); $("view").focus(); };
+    like.dataset.id = f.id; like.setAttribute("aria-label", "Like");
+    like.onclick = () => toggle(f.id);
+    paint(like, f.id);
+    frame.append(open, like);
+    film.append(frame);
+  });
+  $("rolls").append(section);
+}
+
+function show() {
+  const f = roll.frames[at];
+  $("big").src = `photos/${roll.slug}/full/${f.id.split("/")[1]}.jpg`;
+  $("big").alt = `${roll.film}, ${day(roll.date)}`;
+  $("specs").replaceChildren(...[["Camera", roll.camera], ["Film", roll.film], ["Aperture", f.aperture],
+    ["Shutter", f.shutter], ["Focus", f.distance], ["Developed", day(roll.date)], ["Place", f.place]]
+    .filter(([, v]) => v).map(([k, v]) => { const d = el("div"); d.append(el("dt", k), el("dd", v)); return d; }));
+  $("note").textContent = f.note;
+  reel();
+  heart();
+}
+// the open roll as one row under the photo
+function reel() {
+  const row = $("reel");
+  if (row.dataset.roll !== roll.slug) {
+    row.dataset.roll = roll.slug;
+    row.replaceChildren(...roll.frames.map((f, i) => {
+      const b = el("button"), img = el("img");
+      img.src = `photos/${roll.slug}/thumb/${f.id.split("/")[1]}.jpg`; img.alt = `Frame ${i + 1}`;
+      b.append(img);
+      b.onclick = () => { at = i; show(); };
+      return b;
+    }));
+  }
+  [...row.children].forEach((b, i) => b.setAttribute("aria-current", i === at));
+  requestAnimationFrame(() => row.children[at].scrollIntoView({ block:"nearest", inline:"nearest" }));
+}
+function paint(button, id) {
+  const on = liked.has(id);
+  if (!button.firstChild) button.innerHTML = HEART;
+  button.setAttribute("aria-pressed", on);
+  const total = (SAMPLE[id] || 0) + (on ? 1 : 0);
+  let count = button.querySelector("span");
+  if (!count) { count = el("span"); button.prepend(count); }
+  count.textContent = total || "";
+}
+const heart = () => paint($("heart"), roll.frames[at].id);
+function toggle(id) {
+  liked.has(id) ? liked.delete(id) : liked.add(id);
+  localStorage.setItem("hearts", JSON.stringify([...liked]));
+  paint(document.querySelector(`.like[data-id="${id}"]`), id);
+  if (roll) heart();
+}
+$("heart").onclick = () => toggle(roll.frames[at].id);
+const step = d => { at = (at + d + roll.frames.length) % roll.frames.length; show(); };
+// keep the caption as wide as the photo, so the heart sits under its left edge
+new ResizeObserver(() => { const w = $("big").clientWidth; if (w) $("view").style.setProperty("--photo", w + "px"); }).observe($("big"));
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("close").onclick = () => $("view").close();
+addEventListener("keydown", e => { if ($("view").open) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); } });
+</script>
+</body>
+</html>
