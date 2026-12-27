@@ -12,8 +12,8 @@ header { padding:28px 32px; letter-spacing:.3em; text-transform:uppercase; font-
 section { padding:8px 0 18px; }
 h2 { padding:0 32px 2px; font-size:13px; font-weight:400; color:var(--dim); letter-spacing:.12em; text-transform:uppercase; }
 .strip { display:flex; overflow-x:auto; padding:0 32px 12px; scrollbar-color:#333 #000; }
-.film { display:flex; gap:3px; flex:none; width:100%; }
-.frame { position:relative; flex:0 0 calc((100% - 7 * 3px) / 8); }  /* 8 across */
+.film { display:flex; gap:4px; flex:none; width:100%; }
+.frame { position:relative; flex:0 0 calc((100% - 7 * 4px) / 8); }  /* 8 across */
 .open { display:block; width:100%; background:none; border:0; cursor:pointer; }
 .open img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; transition:filter .2s; }
 .open:hover img, .open:focus-visible img { filter:brightness(1.18); }
@@ -68,8 +68,8 @@ footer .last::before { content:""; display:inline-block; width:4px; height:4px; 
 #heart svg .shine { fill:#000; }
 .like svg { width:13px !important; height:12px !important; }
 .like { height:15px; min-width:18px; padding:0 3px; gap:2px; font-size:9px; border-radius:8px; }
-.reel { display:flex; gap:3px; overflow-x:auto; padding:0 32px 10px; scrollbar-width:none; }
-.reel button { flex:0 0 calc((100% - 7 * 3px) / 8); padding:0; border:0; background:none; cursor:pointer; opacity:.4; }
+.reel { display:flex; gap:4px; overflow-x:auto; padding:0 32px 10px; scrollbar-width:none; }
+.reel button { flex:0 0 calc((100% - 7 * 4px) / 8); padding:0; border:0; background:none; cursor:pointer; opacity:.4; }
 .reel button:hover { opacity:.75; }
 .reel button[aria-current="true"] { opacity:1; }
 .reel img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
@@ -123,7 +123,7 @@ footer p[tabindex] { cursor:default; outline:0; width:fit-content; margin:0 auto
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 // Hearts are kept in this browser only until a shared counter is connected
-const liked = new Set(JSON.parse(localStorage.getItem("hearts") || "[]"));
+const liked = new Set(JSON.parse(localStorage.getItem("hearts-v2") || "[]"));
 const day = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
 let roll, at;
 const SAMPLE = {};
@@ -191,7 +191,7 @@ function paint(button, id) {
 const heart = () => paint($("heart"), roll.frames[at].id);
 function toggle(id) {
   liked.has(id) ? liked.delete(id) : liked.add(id);
-  localStorage.setItem("hearts", JSON.stringify([...liked]));
+  localStorage.setItem("hearts-v2", JSON.stringify([...liked]));
   paint(document.querySelector(`.like[data-id="${id}"]`), id);
   if (roll) heart();
 }
