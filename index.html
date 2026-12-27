@@ -92,6 +92,10 @@ footer p[tabindex] { cursor:default; outline:0; width:fit-content; margin:0 auto
 /* a long note wraps under the details without widening them */
 .caption { display:grid; grid-template-columns:auto auto; justify-content:space-between; row-gap:2px; }
 .note:not(:empty) { grid-column:1 / -1; width:0; min-width:100%; white-space:normal; text-align:right; }
+/* bottom line: camera and film on the left, the note on the right */
+.gear { grid-column:1 / -1; white-space:nowrap; font-size:13px; color:var(--dim); }
+.gear:has(+ .note:not(:empty)) { grid-column:1; }
+.caption .note:not(:empty) { grid-column:2; }
 </style>
 </head>
 <body>
@@ -116,7 +120,7 @@ footer p[tabindex] { cursor:default; outline:0; width:fit-content; margin:0 auto
 <script>new ResizeObserver(([e]) => document.body.style.paddingBottom = e.target.offsetHeight + "px").observe(document.querySelector("footer"));</script>
 <dialog id="view" tabindex="-1" autofocus>
   <div class="stage"><img id="big" alt=""></div>
-  <div class="caption"><button id="heart" aria-label="Like"></button><dl class="info" id="specs"></dl><p class="note" id="note"></p></div>
+  <div class="caption"><button id="heart" aria-label="Like"></button><dl class="info" id="specs"></dl><p class="gear" id="gear"></p><p class="note" id="note"></p></div>
   <div class="reel" id="reel"></div>
   <button class="nav" id="close" aria-label="Close">×</button>
   <button class="nav" id="prev" aria-label="Previous">‹</button>
@@ -160,10 +164,11 @@ function show() {
   const f = roll.frames[at];
   $("big").src = `photos/${roll.slug}/full/${f.id.split("/")[1]}.jpg`;
   $("big").alt = `${roll.film}, ${day(roll.date)}`;
-  $("specs").replaceChildren(...[["Camera", roll.camera], ["Film", roll.film], ["Aperture", f.aperture],
+  $("specs").replaceChildren(...[["Aperture", f.aperture],
     ["Shutter", f.shutter], ["Focus", f.distance], ["Developed", day(roll.date)], ["Place", f.place]]
     .filter(([, v]) => v).map(([k, v]) => { const d = el("div"); d.append(el("dt", k), el("dd", v)); return d; }));
   $("note").textContent = f.note;
+  $("gear").textContent = `${roll.camera} · ${roll.film}`;
   reel();
   heart();
 }
