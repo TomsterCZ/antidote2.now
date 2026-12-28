@@ -132,7 +132,8 @@ main { padding-top:14px; }
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
-// Hearts are kept in this browser only until a shared counter is connected
+// Address of the shared like counter (see likes/). While empty, likes stay in this browser only.
+const API = "https://antidote-likes.antidote2.workers.dev";
 // Never rename these keys: visitors' likes are stored under them. "hearts" is the earlier one, merged in once.
 const stored = key => JSON.parse(localStorage.getItem(key) || "[]");
 const liked = new Set([...stored("hearts-v2"), ...stored("hearts")]);
@@ -140,7 +141,7 @@ localStorage.setItem("hearts-v2", JSON.stringify([...liked]));
 localStorage.removeItem("hearts"); // so an unliked picture does not come back
 const day = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
 let roll, at;
-const SAMPLE = {};
+const counts = {};
 const HEART = '<svg viewBox="70 40 660 525" aria-hidden="true">'
   + '<path class="line" fill-rule="evenodd" d="M400 134C368 80 310 47 250 47C148 47 77 125 77 215C77 280 115 322 180 381C245 438 330 500 385 548Q402 564 419 548C474 500 556 438 621 381C686 322 722 280 722 215C722 125 650 47 550 47C490 47 432 80 400 134ZM400 165C380 118 325 68 252 68C165 68 97 135 97 215C97 272 130 312 192 368C258 426 340 488 394 540Q402 547 410 540C464 488 543 426 609 368C671 312 702 272 702 215C702 135 636 68 548 68C475 68 420 118 400 165Z"/>'
   + '<path class="glint" d="M126 208C128 150 185 98 248 103C190 112 140 152 126 208Z"/><circle class="glint" cx="127" cy="222" r="6"/>'
@@ -198,7 +199,7 @@ function paint(button, id) {
   const on = liked.has(id);
   if (!button.firstChild) button.innerHTML = HEART;
   button.setAttribute("aria-pressed", on);
-  const total = (SAMPLE[id] || 0) + (on ? 1 : 0);
+  const total = Math.max(counts[id] || 0, on ? 1 : 0);
   let count = button.querySelector("span");
   if (!count) { count = el("span"); button.prepend(count); }
   count.textContent = total || "";
@@ -207,9 +208,49 @@ const heart = () => paint($("heart"), roll.frames[at].id);
 function toggle(id) {
   liked.has(id) ? liked.delete(id) : liked.add(id);
   localStorage.setItem("hearts-v2", JSON.stringify([...liked]));
-  paint(document.querySelector(`.like[data-id="${id}"]`), id);
-  if (roll) heart();
+  if (API) {
+    counts[id] = Math.max((counts[id] || 0) + (liked.has(id) ? 1 : -1), 0);
+    unsent(id, !liked.has(id));
+    send(id);
+  }
+  repaint(id);
 }
+function repaint(id) {
+  paint(document.querySelector(`.like[data-id="${id}"]`), id);
+  if (roll && roll.frames[at].id === id) heart();
+}
+// unlikes the counter has not confirmed yet, to be sent again on the next visit
+function unsent(id, add) {
+  const ids = new Set(stored("hearts-unsent"));
+  add ? ids.add(id) : ids.delete(id);
+  localStorage.setItem("hearts-unsent", JSON.stringify([...ids]));
+}
+// a random number that tells browsers apart, nothing about the person
+function visitor() {
+  let v = localStorage.getItem("hearts-visitor");
+  if (!v) localStorage.setItem("hearts-visitor", v = crypto.randomUUID());
+  return v;
+}
+// one request at a time, so a quick like and unlike arrive in order
+let queue = Promise.resolve();
+function send(id) {
+  queue = queue.then(async () => {
+    const on = liked.has(id);
+    const r = await fetch(API, { method:"POST", body: JSON.stringify({ photo: id, visitor: visitor(), on }) });
+    if (!r.ok) return;
+    counts[id] = (await r.json()).n;
+    if (!on) unsent(id, false);
+    repaint(id);
+  }).catch(() => {});
+}
+async function sync() {
+  Object.assign(counts, await (await fetch(API)).json());
+  const here = new Set(ROLLS.flatMap(r => r.frames.map(f => f.id)));
+  here.forEach(repaint);
+  // likes made before the counter existed, or while offline
+  [...liked, ...stored("hearts-unsent")].filter(id => here.has(id)).forEach(send);
+}
+if (API) sync().catch(() => {});
 $("heart").onclick = () => toggle(roll.frames[at].id);
 const step = d => { at = (at + d + roll.frames.length) % roll.frames.length; show(); };
 // keep the caption as wide as the photo, so the heart sits under its left edge
