@@ -133,7 +133,11 @@ main { padding-top:14px; }
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 // Hearts are kept in this browser only until a shared counter is connected
-const liked = new Set(JSON.parse(localStorage.getItem("hearts-v2") || "[]"));
+// Never rename these keys: visitors' likes are stored under them. "hearts" is the earlier one, merged in once.
+const stored = key => JSON.parse(localStorage.getItem(key) || "[]");
+const liked = new Set([...stored("hearts-v2"), ...stored("hearts")]);
+localStorage.setItem("hearts-v2", JSON.stringify([...liked]));
+localStorage.removeItem("hearts"); // so an unliked picture does not come back
 const day = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" });
 let roll, at;
 const SAMPLE = {};
